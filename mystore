@@ -1,0 +1,65 @@
+ecommerce/
+ ├── frontend/
+ ├── backend/
+ ├── database/
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// Connect DB
+mongoose.connect("mongodb://127.0.0.1:27017/ecommerce");
+
+// Product Schema
+const Product = mongoose.model("Product", {
+  name: String,
+  price: Number,
+  image: String,
+});
+
+// Routes
+app.get("/products", async (req, res) => {
+  const products = await Product.find();
+  res.json(products);
+});
+
+app.post("/products", async (req, res) => {
+  const product = new Product(req.body);
+  await product.save();
+  res.json(product);
+});
+
+app.listen(5000, () => console.log("Server running on 5000"));
+npm install stripe
+const express = require("express");
+const router = express.Router();
+const Stripe = require("stripe");
+
+const stripe = Stripe("YOUR_SECRET_KEY");
+
+router.post("/pay", async (req, res) => {
+  const { amount } = req.body;
+
+  const paymentIntent = await stripe.paymentIntents.create({
+    amount: amount,
+    currency: "usd",
+  });
+
+  res.send({
+    clientSecret: paymentIntent.client_secret,
+  });
+});
+
+module.exports = router;
+const paymentRoutes = require("./payment");
+app.use("/api", paymentRoutes);
+const jwt = require("jsonwebtoken");
+
+app.post("/login", (req, res) => {
+  const user = req.body;
+  const token = jwt.sign(user, "secretkey");
+  res.json({ token });
+});
